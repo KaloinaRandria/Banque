@@ -1,0 +1,58 @@
+<project name="App1" default="deploy" basedir=".">
+    <property name="src.dir" value="src"/>
+    <property name="build.dir" value="build"/>
+    <property name="dist.dir" value="dist"/>
+    <property name="lib.dir" value="lib"/>
+    <property name="war.name" value="app1.war"/>
+    <property name="deploy.dir" value="E:/dev (ITUniversity)/wildfly/standalone/deployments"/>
+    <property name="api.jar.name" value="banque-api.jar"/>
+    <property name="central.lib.dir" value="../central/lib"/>
+
+    <!-- Nettoyage -->
+    <target name="clean">
+        <echo message="Nettoyage des dossiers build et dist..."/>
+        <delete dir="${build.dir}"/>
+        <delete dir="${dist.dir}"/>
+    </target>
+
+    <!-- Compilation -->
+    <target name="compile">
+        <echo message="Compilation des sources..."/>
+        <mkdir dir="${build.dir}"/>
+        <javac srcdir="${src.dir}" destdir="${build.dir}" includeantruntime="false" source="1.8" target="1.8">
+            <classpath>
+                <fileset dir="${lib.dir}" includes="*.jar"/>
+            </classpath>
+        </javac>
+    </target>
+
+    <!-- Génération du WAR -->
+    <target name="package" depends="compile">
+        <echo message="Génération du WAR ${war.name}..."/>
+        <mkdir dir="${dist.dir}"/>
+        <war destfile="${dist.dir}/${war.name}" webxml="WEB-INF/web.xml">
+            <classes dir="${build.dir}"/>
+        </war>
+    </target>
+
+    <!-- Génération automatique du JAR des interfaces *Service -->
+    <target name="api-jar" depends="compile">
+        <echo message="Création du JAR des interfaces ${api.jar.name}..."/>
+        <mkdir dir="${dist.dir}"/>
+        <jar destfile="${dist.dir}/${api.jar.name}">
+            <fileset dir="${build.dir}">
+                <include name="metier/*Service.class"/>
+            </fileset>
+        </jar>
+        <!-- Copier automatiquement dans le lib de central -->
+        <copy file="${dist.dir}/${api.jar.name}" todir="${central.lib.dir}"/>
+        <echo message="JAR partagé copié dans central/lib"/>
+    </target>
+
+    <!-- Déploiement dans WildFly -->
+    <target name="deploy" depends="package, api-jar">
+        <echo message="Déploiement du WAR dans WildFly..."/>
+        <copy file="${dist.dir}/${war.name}" todir="${deploy.dir}"/>
+        <echo message="Déploiement terminé : ${deploy.dir}/${war.name}"/>
+    </target>
+</project>

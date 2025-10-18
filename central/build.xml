@@ -1,0 +1,53 @@
+<project name="central" default="run">
+    <property name="src.dir" value="src"/>
+    <property name="build.dir" value="build"/>
+    <property name="lib.dir" value="lib"/>
+
+    <!-- Nettoyage -->
+    <target name="clean">
+        <delete dir="${build.dir}"/>
+    </target>
+
+    <!-- Compilation -->
+    <target name="compile">
+        <mkdir dir="${build.dir}"/>
+        <javac srcdir="${src.dir}" destdir="${build.dir}" includeantruntime="false" source="1.8" target="1.8">
+            <classpath>
+                <!-- Le jar de tes interfaces EJB -->
+                <pathelement path="${lib.dir}/banque-api.jar"/>
+                <!-- Tous les autres jars de la lib -->
+                <fileset dir="${lib.dir}" includes="*.jar"/>
+                <!-- Jars WildFly pour remote EJB -->
+                <pathelement path="${lib.dir}/wildfly-naming-client.jar"/>
+                <pathelement path="${lib.dir}/jboss-remote-naming.jar"/>
+                <pathelement path="${lib.dir}/jboss-ejb-client.jar"/>
+                <pathelement path="${lib.dir}/jboss-transaction-client.jar"/>
+                <pathelement path="${lib.dir}/jboss-logging.jar"/>
+                <pathelement path="${lib.dir}/jboss-marshalling.jar"/>
+                <pathelement path="${lib.dir}/jboss-marshalling-river.jar"/>
+            </classpath>
+        </javac>
+    </target>
+
+    <!-- Exécution -->
+    <target name="run" depends="compile">
+        <java classname="metier.CentralMain" fork="true">
+            <classpath>
+                <pathelement path="${build.dir}"/>
+                <fileset dir="${lib.dir}" includes="*.jar"/>
+                <pathelement path="${lib.dir}/banque-api.jar"/>
+                <!-- Jars WildFly pour remote EJB -->
+                <pathelement path="${lib.dir}/wildfly-naming-client.jar"/>
+                <pathelement path="${lib.dir}/jboss-remote-naming.jar"/>
+                <pathelement path="${lib.dir}/jboss-ejb-client.jar"/>
+                <pathelement path="${lib.dir}/jboss-transaction-client.jar"/>
+                <pathelement path="${lib.dir}/jboss-logging.jar"/>
+                <pathelement path="${lib.dir}/jboss-marshalling.jar"/>
+                <pathelement path="${lib.dir}/jboss-marshalling-river.jar"/>
+            </classpath>
+            <!-- Propriétés pour remote EJB -->
+            <jvmarg value="-Djava.naming.factory.initial=org.wildfly.naming.client.WildFlyInitialContextFactory"/>
+            <jvmarg value="-Djava.naming.provider.url=http-remoting://localhost:8080"/>
+        </java>
+    </target>
+</project>
